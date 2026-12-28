@@ -27,6 +27,10 @@ jobs:
           node-version: 20
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
+      - name: Fix image paths for GitHub Pages
+        run: |
+          BASE="/${{ github.event.repository.name }}/"
+          grep -rlE '"/letters/|"/ornament' src | xargs -r sed -i "s|\"/|\"${BASE:1}|g"
       - run: pnpm run build --base-href=/${{ github.event.repository.name }}/
       - name: Add SPA fallback
         run: |
