@@ -29,8 +29,26 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Fix image paths for GitHub Pages
         run: |
-          BASE="${{ github.event.repository.name }}/"
-          grep -rlE '(letters/|ornament[0-9]*\.png)' src | xargs -r sed -i -E "s|(['\"])/?((letters/|ornament[0-9]*\.png))|\1${BASE}\2|g"
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const base = "${{ github.event.repository.name }}/";
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(full);
+                else if (/\.(ts|html|scss|css)$/.test(entry.name)) {
+                  const before = fs.readFileSync(full, "utf8");
+                  const after = before.replace(
+                    /([\"'\''])\/?((letters\/|ornament[0-9]*\.png))/g,
+                    (_, q, asset) => `${q}${base}${asset}`
+                  );
+                  if (after !== before) fs.writeFileSync(full, after);
+                }
+              }
+            };
+            walk("src");
+          '
       - run: pnpm run build --base-href=/${{ github.event.repository.name }}/
       - name: Add SPA fallback
         run: |
