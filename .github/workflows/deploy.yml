@@ -27,7 +27,7 @@ jobs:
           node-version: 20
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build -- --base-href=/${{ github.event.repository.name }}/
+      - run: pnpm run build --base-href=/${{ github.event.repository.name }}/
       - name: Add SPA fallback
         run: |
           DIST_DIR=$(find dist -maxdepth 3 -name "index.html" -printf '%h\n' | head -n 1)
